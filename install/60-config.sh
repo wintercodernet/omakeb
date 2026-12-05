@@ -8,9 +8,11 @@
 #     point that points back into the checkout. Updating Hyprland's defaults
 #     means editing default/hypr/*.conf; this file is regenerated only because
 #     it carries absolute paths.
-#   * waybar, mako, fuzzel and kitty have no include mechanism, so their configs
-#     are written out whole. write_file only touches a file whose content would
-#     change, which is what keeps a second install run silent.
+#   * waybar, mako, fuzzel and kitty are written out whole: the first three have
+#     no include mechanism, and kitty's colours come from a template. kitty.conf
+#     then includes the user's ~/.config/omakeb/kitty.conf (seeded below).
+#     write_file only touches a file whose content would change, which is
+#     what keeps a second install run silent.
 #   * Anything a COLOUR appears in is not written here at all. It is rendered
 #     from templates/*.tpl by install/70-theme.sh, the step immediately after
 #     this one, and re-rendered by omakeb-theme-set on every theme change. This
@@ -90,6 +92,43 @@ USERHYPR
 }
 
 run_once seed-hyprland-conf seed_user_hyprland_conf
+
+# The rendered kitty.conf ends with `globinclude ../omakeb/kitty.conf`, so this
+# file is optional to kitty (a missing glob is skipped). It is seeded anyway so
+# the place to put kitty settings is discoverable next to the other overrides.
+seed_user_kitty_conf() {
+  local dest="$OMAKEB_CONFIG/kitty.conf"
+  if [[ -e $dest ]]; then
+    log_skip "kept existing $dest"
+    return 0
+  fi
+  mkdir -p "$(dirname "$dest")"
+  cat > "$dest" <<'USERKITTY'
+# Your own kitty settings. Seeded once by omakeb; never overwritten.
+#
+# ~/.config/kitty/kitty.conf is regenerated on every theme change and includes
+# this file LAST, so anything here wins, keybindings included: a `map` here
+# replaces omakeb's map for the same keys.
+#
+# SUPER+K lists a mapping when the line directly above it is a `#:` comment:
+#
+#   #: Open a new tab in the current directory
+#   map ctrl+shift+t new_tab_with_cwd
+#
+# Give a key back to kitty's own default, or switch it off:
+#
+#   map ctrl+shift+o pass_selection_to_program
+#   map ctrl+shift+e no_op
+#
+# Font size:
+#
+#   font_size 12.0
+USERKITTY
+  chmod 0644 "$dest"
+  log_ok "seeded $dest"
+}
+
+run_once seed-kitty-conf seed_user_kitty_conf
 
 # --- Hyprland entry point -----------------------------------------------------
 #

@@ -69,8 +69,9 @@ such as VS Code, Claude Code, Docker, Spotify, 1Password and Steam, each
 declaring which CPU architectures it supports.
 
 **Your settings.** `~/.config/omakeb/apps.conf` chooses which programs the keys
-open, and `~/.config/omakeb/bindings.conf` holds your own keybindings. Both are
-seeded once and never overwritten by an update.
+open, `~/.config/omakeb/bindings.conf` holds your own keybindings, and
+`~/.config/omakeb/kitty.conf` your terminal settings. All are seeded once and
+never overwritten by an update.
 
 **Updating.** `omakeb-update` pulls the repository, applies migrations, re-runs
 the install steps to bring the machine in line with the checkout, and upgrades

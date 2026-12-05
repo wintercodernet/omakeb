@@ -27,43 +27,58 @@ tab_bar_edge bottom
 tab_bar_style powerline
 tab_powerline_style slanted
 
-# Start in the splits layout, where a new pane splits the focused one instead
-# of being arranged by the layout. kitty_mod+l still cycles to the others.
-enabled_layouts splits,stack,fat,grid,horizontal,tall,vertical
+# Start in the splits layout, where a new pane splits the focused one. stack is
+# there for zoom: kitty_mod+enter toggles between it and splits.
+enabled_layouts splits,stack
 
 # --- keybindings --------------------------------------------------------------
-# kitty_mod is ctrl+shift. Apart from the three split bindings, these restate
-# kitty's own defaults. They are spelled out so omakeb-menu-keybindings
-# (SUPER+K) can list them: it reads every `map` line that has a `#:`
-# description directly above it. kitty calls a split pane a "window".
+# kitty_mod is ctrl+shift. omakeb-menu-keybindings (SUPER+K) lists every `map`
+# line that has a `#:` description directly above it, here and in
+# ~/.config/omakeb/kitty.conf. kitty calls a split pane a "window".
 #
-# The split keys follow iTerm (d beside, alt+d below) because letters sit in
-# the same place on every layout, unlike \ or -; kitty_mod+minus is also taken
-# by font size. Each split opens in the focused pane's directory.
-# vsplit puts the new pane beside the old one, hsplit puts it below.
+# The split keys follow Ghostty, and each split opens in the focused pane's
+# directory. vsplit puts the new pane beside the old one, hsplit puts it below.
+# They take over kitty_mod+o (pass selection to a program) and kitty_mod+e
+# (open a URL by hint). The rest restate kitty's defaults.
+# None of these chords is bound in Hyprland, which would see them first.
 
-#: New split pane (along the longer side)
-map kitty_mod+enter launch --location=split --cwd=current
 #: New split pane to the right
-map kitty_mod+d launch --location=vsplit --cwd=current
+map kitty_mod+o launch --location=vsplit --cwd=current
 #: New split pane below
-map kitty_mod+alt+d launch --location=hsplit --cwd=current
+map kitty_mod+e launch --location=hsplit --cwd=current
 #: Close split pane
 map kitty_mod+w close_window
-#: Focus next split pane
-map kitty_mod+] next_window
-#: Focus previous split pane
-map kitty_mod+[ previous_window
-#: Move split pane forward
-map kitty_mod+f move_window_forward
-#: Move split pane backward
-map kitty_mod+b move_window_backward
-#: Move split pane to the top
-map kitty_mod+` move_window_to_top
-#: Resize split pane
-map kitty_mod+r start_resizing_window
-#: Cycle split pane layout
-map kitty_mod+l next_layout
+#: Zoom split pane (toggle)
+map kitty_mod+enter toggle_layout stack
+
+#: Focus split pane to the left
+map ctrl+alt+left neighboring_window left
+#: Focus split pane to the right
+map ctrl+alt+right neighboring_window right
+#: Focus split pane above
+map ctrl+alt+up neighboring_window up
+#: Focus split pane below
+map ctrl+alt+down neighboring_window down
+
+#: Move split pane left
+map kitty_mod+alt+left move_window left
+#: Move split pane right
+map kitty_mod+alt+right move_window right
+#: Move split pane up
+map kitty_mod+alt+up move_window up
+#: Move split pane down
+map kitty_mod+alt+down move_window down
+
+#: Make split pane narrower
+map ctrl+super+shift+left resize_window narrower 3
+#: Make split pane wider
+map ctrl+super+shift+right resize_window wider 3
+#: Make split pane taller
+map ctrl+super+shift+up resize_window taller 3
+#: Make split pane shorter
+map ctrl+super+shift+down resize_window shorter 3
+#: Reset split pane sizes
+map ctrl+super+shift+equal resize_window reset
 
 #: New tab
 map kitty_mod+t new_tab
@@ -111,3 +126,9 @@ color6  {{ color6 }}
 color14 {{ color14 }}
 color7  {{ color7 }}
 color15 {{ color15 }}
+
+# Your own settings, loaded last so they win: ~/.config/omakeb/kitty.conf,
+# seeded once by install/60-config.sh and never overwritten. The pattern is
+# relative to ~/.config/kitty/ because globinclude needs a relative one, and a
+# missing file is skipped without complaint.
+globinclude ../omakeb/kitty.conf

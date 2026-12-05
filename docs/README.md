@@ -133,15 +133,18 @@ The rule that keeps updates from destroying your work:
   Regenerated on every update. Do not edit these; your changes will vanish.
 - **You own `~/.config/omakeb/`.** Seeded once at install and never touched
   again. This is where your keybindings, your app choices and your Hyprland
-  overrides live.
+  and kitty overrides live.
 
 Hyprland's config sources your overrides *last*, so anything you put there wins.
 Rebinding a key omakeb already binds does not replace it — Hyprland runs both
 dispatchers — so `unbind` first. `~/.config/omakeb/bindings.conf` has worked
 examples.
 
-Apps without an include mechanism (waybar, mako, fuzzel, kitty) are *generated*
+Apps without an include mechanism (waybar, mako, fuzzel) are *generated*
 rather than sourced, which is why their colours come from the theme system.
+kitty is generated too, but its config ends by including
+`~/.config/omakeb/kitty.conf`, so your kitty settings win the same way, and a
+`map` there does replace omakeb's map for the same keys.
 
 ---
 

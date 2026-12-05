@@ -45,28 +45,58 @@ JQ_PROGRAM='
 '
 
 # kitty's split pane and tab shortcuts live in the kitty.conf that
-# omakeb-theme-set renders from templates/kitty.conf.tpl. A `map` line counts
-# when the line directly above it is a `#: description` comment, so the list
-# follows that file the same way the rest follows the compositor.
+# omakeb-theme-set renders from templates/kitty.conf.tpl, and the user's own
+# ~/.config/omakeb/kitty.conf, which it includes last. A `map` line counts when
+# the line directly above it is a `#: description` comment.
+#
+# The files are read in kitty's order so a later `map` of the same chord wins,
+# as it does in kitty. A user's map with no description keeps the earlier one
+# if it does the same thing; if it does something else, the chord is dropped
+# rather than listed with a description that is no longer true.
 kitty_binds() {
   local conf="${XDG_CONFIG_HOME:-$HOME/.config}/kitty/kitty.conf"
-  [[ -r $conf ]] || return 0
+  local user="${OMAKEB_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/omakeb}/kitty.conf"
+  local files=()
+  [[ -r $conf ]] && files+=("$conf")
+  [[ -r $user ]] && files+=("$user")
+  (( ${#files[@]} )) || return 0
   awk '
-    function chord(spec,   n, parts, i, out, p) {
+    # Modifiers in a fixed order, the same as the Hyprland half, so
+    # shift+ctrl+o and kitty_mod+o name the same chord.
+    function chord(spec,   n, parts, i, p, key, m) {
       n = split(spec, parts, "+")
-      out = ""
+      delete m
       for (i = 1; i <= n; i++) {
         p = parts[i]
-        if (p == "kitty_mod") p = "CTRL + SHIFT"
-        else if (p ~ /^(ctrl|alt|shift|super)$/ || length(p) == 1) p = toupper(p)
-        out = out (out == "" ? "" : " + ") p
+        if (p == "kitty_mod") { m["CTRL"] = 1; m["SHIFT"] = 1 }
+        else if (p ~ /^(ctrl|control)$/) m["CTRL"] = 1
+        else if (p ~ /^(alt|opt|option)$/) m["ALT"] = 1
+        else if (p == "shift") m["SHIFT"] = 1
+        else if (p ~ /^(super|cmd|command)$/) m["SUPER"] = 1
+        else key = (length(p) == 1 ? toupper(p) : p)
       }
-      return out
+      return ("SUPER" in m ? "SUPER + " : "") ("CTRL" in m ? "CTRL + " : "") \
+             ("ALT" in m ? "ALT + " : "") ("SHIFT" in m ? "SHIFT + " : "") key
     }
-    /^#: / { desc = substr($0, 4); next }
-    desc != "" && $1 == "map" { print chord($2) "\tTerminal: " desc }
+    /^[ \t]*#: / { sub(/^[ \t]*#: /, ""); desc = $0; next }
+    $1 == "map" {
+      c = chord($2)
+      action = ""
+      for (i = 3; i <= NF; i++) action = action (i > 3 ? " " : "") $i
+      if (!(c in seen)) { order[++n] = c; seen[c] = 1 }
+      if (desc != "") label[c] = desc
+      else if (act[c] != action) label[c] = ""
+      act[c] = action
+    }
     { desc = "" }
-  ' "$conf"
+    END {
+      for (i = 1; i <= n; i++) {
+        c = order[i]
+        if (label[c] != "" && act[c] != "" && act[c] != "no_op")
+          print c "\tTerminal: " label[c]
+      }
+    }
+  ' "${files[@]}"
 }
 
 # Sort by description (byte order, as jq sort_by did), then pad the chord
