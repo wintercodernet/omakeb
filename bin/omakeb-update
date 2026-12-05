@@ -264,6 +264,16 @@ fi
 # the reconverge is a reasonable thing to want, skipping the migrations while
 # taking the new code is not.
 
+# kitty only reads kitty.conf at startup and on SIGUSR1, and the converge
+# renders it through `omakeb-theme-set --no-reload` (install/70-theme.sh: the
+# installer has no session to reload). So remember what the file was, and
+# reload any running kitty after the converge if it changed. Without this a new
+# keybinding reaches the file but not the terminal it was meant for, and the
+# key falls through to the shell, which prints the tail of its escape sequence.
+kitty_conf="${XDG_CONFIG_HOME:-$HOME/.config}/kitty/kitty.conf"
+kitty_conf_sum() { cksum 2>/dev/null < "$kitty_conf" || true; }
+kitty_conf_before=$(kitty_conf_sum)
+
 if [[ -n $do_converge ]]; then
   trap 'log_error "update failed during step: ${OMAKEB_STEP:-unknown}"' ERR
   for step in "$OMAKEB_PATH"/install/[0-9][0-9]-*.sh; do
@@ -273,6 +283,17 @@ if [[ -n $do_converge ]]; then
   done
   trap - ERR
   unset OMAKEB_STEP
+
+  if [[ $(kitty_conf_sum) != "$kitty_conf_before" ]]; then
+    log_step "reload"
+    if ! pgrep -x kitty >/dev/null 2>&1; then
+      log_skip "kitty.conf changed; kitty is not running, so it is picked up at launch"
+    elif pkill -SIGUSR1 -x kitty; then
+      log_ok "kitty reloaded its changed config"
+    else
+      log_warn "kitty.conf changed but kitty did not reload; press ctrl+shift+F5 in kitty"
+    fi
+  fi
 elif [[ -n $skipped_for_drift ]]; then
   log_step "05-migrations"
   log_skip "release drift: migrations deferred until omakeb's apt files match the release"
