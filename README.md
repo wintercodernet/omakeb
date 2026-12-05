@@ -45,7 +45,8 @@ and run `sudo systemctl disable greetd`; nothing else is affected.
 ## How it works
 
 **Keybindings.** `SUPER+SPACE` opens the menu, `SUPER+K` lists every binding
-(generated from the running compositor, so it is always accurate),
+(generated from the running compositor and kitty's config, so it is always
+accurate, and including kitty's split pane and tab shortcuts),
 `SUPER+RETURN` opens a terminal, `SUPER+W` closes a window, `SUPER+1…9` switches
 workspace and `SUPER+ESCAPE` locks, suspends or powers off.
 

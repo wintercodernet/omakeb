@@ -6,6 +6,7 @@
 # maintain alongside the config. `hyprctl binds -j` reports the description we
 # attach with the `d` bind flag, so the user's own bindings in
 # ~/.config/omakeb/bindings.conf show up here too, and nothing can drift.
+# kitty's pane and tab shortcuts are added from its rendered config (below).
 
 set -euo pipefail
 
@@ -39,14 +40,39 @@ JQ_PROGRAM='
               + keyname(.key; .keycode)),
       desc:  .description
     })
-  | sort_by(.desc)
   | .[]
   | "\(.chord)\t\(.desc)"
 '
 
-# Pad the chord column to the widest entry so the list reads as two columns.
-hyprctl binds -j \
-  | jq -r "$JQ_PROGRAM" \
+# kitty's split pane and tab shortcuts live in the kitty.conf that
+# omakeb-theme-set renders from templates/kitty.conf.tpl. A `map` line counts
+# when the line directly above it is a `#: description` comment, so the list
+# follows that file the same way the rest follows the compositor.
+kitty_binds() {
+  local conf="${XDG_CONFIG_HOME:-$HOME/.config}/kitty/kitty.conf"
+  [[ -r $conf ]] || return 0
+  awk '
+    function chord(spec,   n, parts, i, out, p) {
+      n = split(spec, parts, "+")
+      out = ""
+      for (i = 1; i <= n; i++) {
+        p = parts[i]
+        if (p == "kitty_mod") p = "CTRL + SHIFT"
+        else if (p ~ /^(ctrl|alt|shift|super)$/ || length(p) == 1) p = toupper(p)
+        out = out (out == "" ? "" : " + ") p
+      }
+      return out
+    }
+    /^#: / { desc = substr($0, 4); next }
+    desc != "" && $1 == "map" { print chord($2) "\tTerminal: " desc }
+    { desc = "" }
+  ' "$conf"
+}
+
+# Sort by description (byte order, as jq sort_by did), then pad the chord
+# column to the widest entry so the list reads as two columns.
+{ hyprctl binds -j | jq -r "$JQ_PROGRAM"; kitty_binds; } \
+  | LC_ALL=C sort -t $'\t' -k2,2 -s \
   | awk -F'\t' '
       { chord[NR] = $1; desc[NR] = $2; if (length($1) > w) w = length($1) }
       END { for (i = 1; i <= NR; i++) printf "%-*s   %s\n", w, chord[i], desc[i] }
