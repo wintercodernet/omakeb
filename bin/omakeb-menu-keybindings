@@ -16,15 +16,16 @@ command -v hyprctl >/dev/null || { echo "hyprctl not found; is Hyprland running?
 # order: SHIFT=1, CAPS=2, CTRL=4, ALT=8, MOD2=16, MOD3=32, SUPER=64, MOD5=128.
 # Emitted chord and description are tab-separated for the aligner below.
 JQ_PROGRAM='
-  # We bind the number row and the resize keys by keycode so they survive
-  # non-QWERTY layouts, but "code:19" is meaningless to a reader. Translate the
-  # ones we use back to the label printed on a US keyboard.
+  # We bind the number row by keycode so it survives non-QWERTY layouts, but
+  # "code:19" is meaningless to a reader. Translate the ones we use back to the
+  # digit. Punctuation keysyms (the resize keys) are shown as the character.
   def keyname($key; $code):
-    if ($key // "") != "" then $key
+    if ($key // "") != "" then
+      ({ "minus":"-","plus":"+","equal":"=" }[$key] // $key)
     else
       { "10":"1","11":"2","12":"3","13":"4","14":"5",
-        "15":"6","16":"7","17":"8","18":"9","19":"0",
-        "20":"-","21":"=" }[$code | tostring] // ("code:" + ($code | tostring))
+        "15":"6","16":"7","17":"8","18":"9","19":"0" }[$code | tostring]
+      // ("code:" + ($code | tostring))
     end;
 
   def mods($m):
