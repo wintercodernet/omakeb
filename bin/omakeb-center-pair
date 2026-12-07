@@ -1,0 +1,54 @@
+#!/bin/bash
+
+# omakeb:summary=Stack the first two windows in the centre column of a centre-master display. (internal)
+
+# On a display omakeb-monitor-apply has put on the centre-master layout, the
+# centre column is the useful part of the screen and it is tall enough for two
+# windows. So the second window joins the first there, one above the other, and
+# the side columns only come into use from the third window on:
+#
+#   1 window   |      [ A ]      |
+#   2 windows  |      [ A ]      |    both in the centre column
+#              |      [ B ]      |
+#   3 windows  | [C]  [ A ]      |    side columns from here
+#                     [ B ]
+#
+# Hyprland's master layout stacks extra MASTER windows top-to-bottom in the
+# centre column, which is exactly this, but it has no option for "the second
+# window is a master too": a new master always demotes the old one. The
+# `addmaster` layout message is the only way to get two, and it acts on the
+# focused workspace, so this runs from omakeb-monitor-watch on every event that
+# can change a workspace's tiled windows, and only ever touches the one in view.
+#
+# It needs `master:allow_small_split = true` (looknfeel.conf): without it
+# Hyprland refuses addmaster when it would leave no slave window.
+#
+# The check is on geometry, not on master counts, which hyprctl does not expose:
+# two tiled windows at the same x are already stacked. Closing the side window
+# of three makes Hyprland demote one of the two masters, which lands here too.
+
+set -uo pipefail
+OMAKEB_PATH="${OMAKEB_PATH:-$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)}"
+source "$OMAKEB_PATH/lib/all.sh"
+
+# Written by omakeb-monitor-apply: the outputs it put on centre-master. Anything
+# else, including a user who runs master everywhere, is left alone.
+centred_list="${XDG_RUNTIME_DIR:-$OMAKEB_STATE}/omakeb-center-master"
+[[ -s $centred_list ]] || exit 0
+
+ws=$(hyprctl activeworkspace -j 2>/dev/null) || exit 0
+read -r ws_id monitor layout < <(printf '%s' "$ws" |
+  jq -r '[(.id // ""), (.monitor // ""), (.tiledLayout // "")] | @tsv' 2>/dev/null) || exit 0
+[[ -n ${ws_id:-} && ${layout:-} == master ]] || exit 0
+grep -qxF -- "$monitor" "$centred_list" || exit 0
+
+# Tiled windows on that workspace: 2, at different x, means one is in a side
+# column and should be brought in. A grouped window's hidden tabs and a
+# fullscreen window are not part of the tiling picture.
+want=$(hyprctl clients -j 2>/dev/null | jq -r --argjson id "$ws_id" '
+  [ .[] | select(.workspace.id == $id and .mapped and (.hidden | not)
+                 and (.floating | not) and (.fullscreen // 0) == 0) ]
+  | if length == 2 and (.[0].at[0] != .[1].at[0]) then "yes" else "no" end' 2>/dev/null)
+[[ $want == yes ]] || exit 0
+
+hyprctl dispatch layoutmsg addmaster >/dev/null 2>&1 || true

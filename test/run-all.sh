@@ -40,6 +40,7 @@ run "session daemons" ./test/lint-session-daemons.sh
 run "keyboard layout" ./test/lint-keyboard.sh
 run "bashrc line" ./test/lint-shell.sh
 run "monitor policy" ./test/lint-monitor.sh
+run "centre column pairing" ./test/lint-center-pair.sh
 run "session services" ./test/lint-services.sh
 run "network handover" ./test/lint-network.sh
 run "optional software" ./test/lint-apps.sh

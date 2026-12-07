@@ -147,6 +147,12 @@ watch_stream() {
         # mode and every display back on the default layout. No monitor event
         # announces that, so the reload itself has to trigger a re-apply.
         configreloaded*) pending=1 ;;
+        # Anything that changes which windows tile on the workspace in view:
+        # on a centre-master display the first two share the centre column.
+        # Not debounced: the second window should join the first at once. Only
+        # the v1 names, so each change is handled once and not twice.
+        openwindow\>\>*|closewindow\>\>*|movewindow\>\>*|changefloatingmode\>\>*|workspace\>\>*)
+          omakeb-center-pair >/dev/null 2>&1 || true ;;
       esac
     elif (( rc > 128 )); then
       (( pending )) && { settled; pending=0; }
