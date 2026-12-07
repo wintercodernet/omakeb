@@ -33,6 +33,13 @@
 # omakeb-monitor-watch re-runs this script after a reload for that reason.
 # A `workspace = ..., layout:...` rule in ~/.config/omakeb/hyprland.conf opts
 # out of the layout half, and so does OMAKEB_CENTER_MASTER_WIDTH=0.
+#
+# So does `layout:single_window_aspect_ratio`, which cannot be combined with
+# it: Hyprland computes that padding from the whole monitor's work area but
+# subtracts it from the lone window's box, which under centre-master is only
+# the mfact-wide centre column. On the 8K TV at 3:5 that left the first window
+# on a workspace -660px wide, so it never appeared until a second one opened.
+# Wide displays stay on (or go back to) the default layout while it is set.
 
 set -uo pipefail
 OMAKEB_PATH="${OMAKEB_PATH:-$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)}"
@@ -89,6 +96,15 @@ user_layout_rules() {
   local f="$OMAKEB_CONFIG/hyprland.conf"
   [[ -r $f ]] || return 1
   sed 's/#.*//' "$f" | grep -Eq '^[[:space:]]*workspace[[:space:]]*=.*layout:'
+}
+
+# Whether a lone tiled window is padded to an aspect ratio (see LAYOUT above).
+# Read from the running compositor, so a value set with `hyprctl keyword` counts
+# as much as one in the file. Off is a zero height term, the same test Hyprland
+# makes (WindowTarget.cpp: `(*REQUESTEDRATIO).y != 0`).
+aspect_ratio_set() {
+  hyprctl -j getoption layout:single_window_aspect_ratio 2>/dev/null |
+    jq -e '(.vec2 // [0, 0])[1] != 0' >/dev/null 2>&1
 }
 
 # Best mode: most pixels, and among those the highest refresh. Not left to
@@ -213,11 +229,18 @@ rows=$(printf '%s' "$monitors" | jq -r --argjson ws "$workspaces" '
       ([ $ws[] | select(.id == ($m.activeWorkspace.id // -1)) | .tiledLayout // "" ] | first // "") ]
   | @tsv')
 
+aspect=0
+aspect_ratio_set && aspect=1
+
 centred=()
 while IFS=$'\t' read -r name width current; do
   [[ -n $name ]] || continue
 
-  if (( width >= CENTER_MASTER_WIDTH )); then
+  # Not `continue`: a display this session centred before the option was set
+  # still has to be handed back below.
+  if (( width >= CENTER_MASTER_WIDTH && aspect )); then
+    log_warn "$name: not centring (${width}px wide): layout:single_window_aspect_ratio is set, and together they give a lone window a negative width"
+  elif (( width >= CENTER_MASTER_WIDTH )); then
     # Re-applied every run, not only on change: a rule for the same selector
     # replaces the old one rather than stacking, and after a reload only
     # re-applying brings it back.

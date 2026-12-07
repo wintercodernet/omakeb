@@ -20,11 +20,16 @@
 #   * the centre-master layout is keyed on LOGICAL width, after scale and
 #     rotation, and a display that stops qualifying has to be handed back —
 #     otherwise a laptop panel that reuses the connector name inherits it.
+#   * centre-master and layout:single_window_aspect_ratio together give a lone
+#     window a negative width (it never appears), so the aspect ratio wins.
 #
 # Driven through a fake hyprctl, so no compositor is involved and this runs
 # anywhere the rest of the suite does.
 
 set -uo pipefail
+# Every case is `json | run ...`: without lastpipe run() is a subshell and its
+# fail count never reaches the summary, so a failing case still "passed".
+shopt -s lastpipe
 cd "$(dirname "$0")/.."
 
 fail=0
@@ -57,6 +62,10 @@ if [[ "${1:-}" == workspaces && "${2:-}" == -j ]]; then
   printf '[]\n'
   exit 0
 fi
+if [[ "${1:-}" == -j && "${2:-}" == getoption && "${3:-}" == layout:single_window_aspect_ratio ]]; then
+  printf '{"option":"%s","vec2":[%s],"set":true}\n' "$3" "${FAKE_ASPECT:-0,0}"
+  exit 0
+fi
 if [[ "${1:-}" == -j && "${2:-}" == getoption ]]; then
   printf '{"option":"general:layout","str":"dwindle","set":true}\n'
   exit 0
@@ -82,7 +91,7 @@ invoke() {
   : > "$tmp/layout-calls"
   [[ -n ${KEEP_RUNTIME:-} ]] || { rm -rf "$tmp/run"; mkdir -p "$tmp/run"; }
   FAKE_MONITORS=$tmp/monitors.json FAKE_CALLS=$tmp/calls \
-  FAKE_LAYOUT_CALLS=$tmp/layout-calls \
+  FAKE_LAYOUT_CALLS=$tmp/layout-calls FAKE_ASPECT=${FAKE_ASPECT:-0,0} \
   OMAKEB_CONFIG=$tmp/config XDG_RUNTIME_DIR=$tmp/run \
   OMAKEB_MONITOR_APPLY_SETTLE=0 \
   PATH="$tmp/bin:$PATH" ./$SCRIPT_UNDER_TEST >/dev/null 2>&1
@@ -206,6 +215,17 @@ layout_json DP-1 7680 4320 2 | run_layout NONE "a user workspace layout rule opt
 printf '# workspace = m[DP-1], layout:dwindle\n' > "$tmp/config/hyprland.conf"
 layout_json DP-1 7680 4320 2 | run_layout "$CENTRE" "a commented-out workspace rule does not opt out"
 : > "$tmp/config/hyprland.conf"
+
+# A lone window padded to an aspect ratio inside the centre column ends up with
+# a negative width, so the aspect ratio opts out, and hands back a rule this
+# session already applied. A zero height term is Hyprland's "off".
+layout_json DP-1 7680 4320 2 | FAKE_ASPECT=3,5 run_layout NONE \
+  "single_window_aspect_ratio set: a wide display is not centred"
+layout_json DP-1 7680 4320 2 | FAKE_ASPECT=0,0 run_layout "$CENTRE" \
+  "single_window_aspect_ratio 0 0 does not opt out"
+layout_json DP-1 7680 4320 2 | run_layout "$CENTRE" "setup: centre DP-1 again"
+layout_json DP-1 7680 4320 2 | KEEP_RUNTIME=1 FAKE_ASPECT=3,5 run_layout "m[DP-1], layout:dwindle" \
+  "single_window_aspect_ratio set later: the centred display goes back to the default"
 
 # --- the session actually runs it ---------------------------------------------
 grep -q '^exec-once = omakeb-monitor-apply$' default/hypr/autostart.conf ||
