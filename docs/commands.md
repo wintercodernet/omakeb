@@ -28,6 +28,8 @@ typed by hand.
 
 ## Themes
 
+- **`omakeb-background-list`** `[--long]` — List the desktop backgrounds on offer.
+- **`omakeb-background-set`** `[--no-reload] [name|path]` — Set the desktop background, and keep it across logins.
 - **`omakeb-prompt-list`** `[--long | --annotate]` — List the available shell prompt layouts.
 - **`omakeb-prompt-set`** `[layout]` — Choose the shell prompt's layout; its colours still follow the theme.
 - **`omakeb-theme-install`** `<git-url|path> [name]` — Install a theme from a git URL or a local directory.
@@ -65,6 +67,7 @@ typed by hand.
 
 ## Session internals
 
+- **`omakeb-center-pair`** — Stack the first two windows in the centre column of a centre-master display. (internal)
 - **`omakeb-daemon`** `<command> [args...]` — Start a session daemon, but only if that exact command is not already running.
 - **`omakeb-gl-fallback`** — Fall back to software OpenGL when the GPU cannot drive GL apps.
 - **`omakeb-hyprland-window-pop`** — Pop the active window out: float it, pin it and centre it.

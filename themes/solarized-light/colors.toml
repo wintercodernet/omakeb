@@ -1,0 +1,73 @@
+# omakeb theme — Solarized Light.
+# See themes/tokyo-night/colors.toml for what each key means.
+#
+# Every value is one of Ethan Schoonover's sixteen Solarized colours
+# (https://ethanschoonover.com/solarized/); nothing is mixed or nudged. In light
+# mode the monotones swap roles as Solarized specifies:
+#
+#   base3  #fdf6e3  background            base00 #657b83  body text
+#   base2  #eee8d5  background highlight  base01 #586e75  emphasised text
+#   base1  #93a1a1  comments, secondary   base02 #073642  strongest text
+#
+# The terminal palette is declared rather than derived, and it is Solarized's
+# own ANSI layout: the bright slots 8-15 carry the monotones (and orange and
+# violet), not brightened hues. That is what dircolors-solarized, vim's
+# `g:solarized_termcolors=16` and every faithful terminal port expect, so
+# leaving it to the cascade would give a terminal that only looks Solarized.
+
+mode = "light"
+
+accent = "#268bd2"
+selection = "#eee8d5"
+muted = "#93a1a1"
+
+background = "#fdf6e3"
+dark_background = "#eee8d5"
+darker_background = "#eee8d5"
+lighter_background = "#eee8d5"
+
+foreground = "#657b83"
+dark_foreground = "#93a1a1"
+light_foreground = "#586e75"
+bright_foreground = "#073642"
+
+cursor = "#586e75"
+selection_foreground = "#586e75"
+
+red = "#dc322f"
+yellow = "#b58900"
+orange = "#cb4b16"
+green = "#859900"
+cyan = "#2aa198"
+blue = "#268bd2"
+magenta = "#d33682"
+brown = "#b58900"
+
+# Solarized has no brighter hues; the semantic brights are the hues themselves
+# (violet standing in for bright magenta). The ANSI brights are below.
+bright_red = "#dc322f"
+bright_yellow = "#b58900"
+bright_green = "#859900"
+bright_cyan = "#2aa198"
+bright_blue = "#268bd2"
+bright_magenta = "#6c71c4"
+
+color0 = "#073642"
+color1 = "#dc322f"
+color2 = "#859900"
+color3 = "#b58900"
+color4 = "#268bd2"
+color5 = "#d33682"
+color6 = "#2aa198"
+color7 = "#eee8d5"
+color8 = "#002b36"
+color9 = "#cb4b16"
+color10 = "#586e75"
+color11 = "#657b83"
+color12 = "#839496"
+color13 = "#6c71c4"
+color14 = "#93a1a1"
+color15 = "#fdf6e3"
+
+hyprland_active_border = "rgba(268bd2ee) rgba(2aa198ee) 45deg"
+hyprland_inactive_border = "rgba(93a1a1aa)"

@@ -47,6 +47,10 @@ import theme as theme_mod  # noqa: E402  (lib/theme.py)
 problems = []
 checked = 0
 
+# Inactive groupbar titles (and btop's selected row) are bright_foreground on
+# omakeb_surface. Every shipped theme clears 9:1; this only catches a broken one.
+ON_SURFACE_MIN = 3.0
+
 
 def bad(msg):
     problems.append(msg)
@@ -141,7 +145,7 @@ REQUIRED = (theme_mod.CANONICAL + theme_mod.ANSI
                "omakeb_placeholder", "omakeb_warning", "omakeb_urgent",
                "omakeb_border_active", "omakeb_border_inactive",
                "omakeb_icon_theme", "omakeb_color_scheme", "omakeb_gtk_theme",
-               "omakeb_bar_alpha"])
+               "omakeb_bar_alpha", "omakeb_on_accent"])
 
 
 def check_vocabulary(label, theme_dir, needed):
@@ -255,6 +259,15 @@ def check_render(label, theme_dir, palette):
         if palette["omakeb_muted"] == palette["background"]:
             bad("%s: omakeb_muted == background; inactive workspace numbers "
                 "would be painted on their own colour" % label)
+        ratio = theme_mod.contrast(palette["omakeb_on_accent"], palette["accent"])
+        if ratio < theme_mod.ON_ACCENT_MIN:
+            bad("%s: omakeb_on_accent is %.1f:1 against the accent; the active "
+                "groupbar title would be unreadable" % (label, ratio))
+        ratio = theme_mod.contrast(palette["bright_foreground"],
+                                   palette["omakeb_surface"])
+        if ratio < ON_SURFACE_MIN:
+            bad("%s: bright_foreground is %.1f:1 against omakeb_surface; "
+                "inactive groupbar titles would be unreadable" % (label, ratio))
 
 
 # ---------------------------------------------------------------------------

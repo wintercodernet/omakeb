@@ -60,9 +60,16 @@ and the menu just call them, and so can you — see
 
 **Themes.** `omakeb-theme-set <name>` renders a colour palette through the
 templates in `templates/` and reloads every themed app in place. Catppuccin,
-Gruvbox and Tokyo Night ship. `omakeb-theme-install <git-url|path>` imports a
+Gruvbox and Tokyo Night ship dark; Solarized Light, Gruvbox Light and Haven
+(after simoz's Omarchy theme) ship light. `omakeb-theme-install <git-url|path>` imports a
 palette from an Omarchy-compatible `colors.toml` — only the palette, not
 Omarchy's theme artwork or shell.
+
+**Backgrounds.** Three images from NASA's Roman Space Telescope ship in
+`backgrounds/` (credits there), with the Orion Nebula as the default.
+`omakeb-background-set <name|path>` or `SUPER+SPACE` → Style → Background
+switches; images in `~/.config/omakeb/backgrounds/` are offered too. The choice
+is written into `hyprpaper.conf`, so it survives a login.
 
 **Optional software.** `omakeb-install-app` (or the menu) installs curated apps
 such as VS Code, Claude Code, Docker, Spotify, 1Password and Steam, each

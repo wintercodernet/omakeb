@@ -250,17 +250,12 @@ render_keyboard_conf() {
 render_keyboard_conf
 
 # --- hyprpaper ----------------------------------------------------------------
-# No wallpaper is preloaded: shipped themes carry no images (we do not
-# redistribute artwork of unknown provenance), so until a theme with a
-# backgrounds/ directory is imported, misc:background_color from the rendered
-# hypr/colors.conf is the desktop. ipc must stay on —
-# the menu's background switcher drives hyprpaper entirely over `hyprctl
-# hyprpaper preload` / `wallpaper`.
-write_file "$config_home/hypr/hyprpaper.conf" 0644 <<'HYPRPAPER'
-# Managed by omakeb. Edits are overwritten on update.
-ipc = on
-splash = false
-HYPRPAPER
+# Written from the recorded background choice (lib/background.sh), so an update
+# rewriting this file keeps your wallpaper rather than blanking it. On a fresh
+# install nothing is chosen yet and it has no wallpaper; 70-theme picks the
+# default and writes it again. ipc must stay on — omakeb-background-set changes
+# the running hyprpaper over `hyprctl hyprpaper wallpaper`.
+background_write_conf
 
 # --- hypridle -----------------------------------------------------------------
 # The whole idle policy lives here, and SUPER+CTRL+I (omakeb-toggle-idle) turns

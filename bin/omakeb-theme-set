@@ -159,27 +159,31 @@ printf '%s\n' "$name" > "$OMAKEB_STATE/current/theme.name"
 # ------------------------------------------------------------------------------
 # Background
 # ------------------------------------------------------------------------------
-# Shipped themes carry no images (we do not
-# redistribute artwork of unknown provenance), so this only fires for a theme
-# the user imported. With nothing preloaded hyprpaper paints nothing and
-# misc:background_color from the rendered colours is the desktop.
+# A theme that carries artwork brings its first image with it. One that does
+# not keeps your choice — unless that choice is another theme's artwork, which
+# would follow you into a palette it was never meant for — and otherwise falls
+# back to omakeb's default. omakeb-background-set records it, writes
+# hyprpaper.conf so it survives a login, and shows it if we are reloading.
 background=
 if [[ -d "$dir/backgrounds" ]]; then
   for f in "$dir/backgrounds"/*; do
-    [[ -f $f ]] || continue
+    background_is_image "$f" || continue
     background=$f
     break
   done
 fi
-if [[ -n $background ]]; then
-  ln -sfn "$background" "$OMAKEB_STATE/current/background"
-  if [[ -n $reload ]] && command -v hyprctl >/dev/null 2>&1; then
-    hyprctl hyprpaper preload "$background" >/dev/null 2>&1 || true
-    hyprctl hyprpaper wallpaper ",$background" >/dev/null 2>&1 || true
-  fi
-else
-  rm -f "$OMAKEB_STATE/current/background"
+if [[ -z $background ]]; then
+  # background_current is a resolved path, so compare against resolved roots.
+  background=$(background_current)
+  case "$background" in
+    "$(readlink -f -- "$OMAKEB_PATH")"/themes/*|"$(readlink -f -- "$OMAKEB_CONFIG")"/themes/*)
+      background= ;;
+  esac
 fi
+[[ -n $background ]] || background=$OMAKEB_BACKGROUND_DEFAULT
+background_args=()
+[[ -n $reload ]] || background_args+=(--no-reload)
+"$OMAKEB_PATH/bin/omakeb-background-set" "${background_args[@]}" "$background"
 
 # ------------------------------------------------------------------------------
 # Reload

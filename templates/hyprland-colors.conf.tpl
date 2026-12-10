@@ -30,7 +30,13 @@ group {
     col.border_inactive = {{ omakeb_border_inactive }}
 
     groupbar {
-        text_color = rgb({{ bright_foreground_strip }})
+        # Two text colours, because the two tab states sit on opposite ends of
+        # the palette: the active tab on the accent, the rest on the surface.
+        # One colour for both is what made active titles unreadable — light
+        # text on a pale accent, or dark text on a dark one. Locked groups
+        # fall back to these two.
+        text_color = rgb({{ omakeb_on_accent_strip }})
+        text_color_inactive = rgb({{ bright_foreground_strip }})
         col.active = rgba({{ accent_strip }}cc)
         col.inactive = rgba({{ omakeb_surface_strip }}cc)
     }

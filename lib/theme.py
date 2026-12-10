@@ -201,6 +201,24 @@ def luminance_is_light(value):
     return sum(rgb) > 382
 
 
+def contrast(a, b):
+    """WCAG 2 contrast ratio of two colours, 1.0 to 21.0."""
+    def lum(value):
+        channels = []
+        for c in parse_color(value):
+            c = c / 255.0
+            channels.append(c / 12.92 if c <= 0.03928
+                            else ((c + 0.055) / 1.055) ** 2.4)
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+    la, lb = lum(a), lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+# Below this, text painted on the accent stops being readable at the small
+# sizes it is used at (a 10px groupbar title). WCAG's floor for large text.
+ON_ACCENT_MIN = 3.0
+
+
 # ---------------------------------------------------------------------------
 # Parsing
 # ---------------------------------------------------------------------------
@@ -397,6 +415,17 @@ def resolve(theme_dir, colors_path):
         p["omakeb_muted"] = p["muted"]
     else:
         p["omakeb_muted"] = mix(p["foreground"], p["background"], 0.45)
+
+    # Text painted ON the accent (the active groupbar tab). No palette key is
+    # right for every theme: bright_foreground is near-white on a dark theme's
+    # pale accent (Tokyo Night: 2.5:1) and near-black on a light theme's dark
+    # one (Haven: 1.9:1). Take whichever of the theme's two extremes reads
+    # better, and only leave the palette if neither reaches the floor.
+    candidates = [p["background"], p["bright_foreground"]]
+    best = max(candidates, key=lambda c: contrast(c, p["accent"]))
+    if contrast(best, p["accent"]) < ON_ACCENT_MIN:
+        best = max(["#000000", "#ffffff"], key=lambda c: contrast(c, p["accent"]))
+    p["omakeb_on_accent"] = best
 
     p["omakeb_placeholder"] = mix(p["foreground"], p["background"], 0.34)
     p["omakeb_warning"] = p["orange"] if p["orange"] != p["yellow"] else p["yellow"]

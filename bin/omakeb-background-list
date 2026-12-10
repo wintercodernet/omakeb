@@ -1,0 +1,24 @@
+#!/bin/bash
+
+# omakeb:summary=List the desktop backgrounds on offer.
+# omakeb:args=[--long]
+
+# One path per line, so the menu can pipe this straight into fuzzel: your own
+# (~/.config/omakeb/backgrounds), then every theme's, then the ones omakeb
+# ships. `--long` marks the active one.
+
+set -euo pipefail
+OMAKEB_PATH="${OMAKEB_PATH:-$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)}"
+source "$OMAKEB_PATH/lib/all.sh"
+
+if [[ ${1:-} != --long ]]; then
+  background_list
+  exit 0
+fi
+
+current=$(background_current)
+while IFS= read -r f; do
+  active=' '
+  [[ $(readlink -f -- "$f") == "$current" ]] && active='✓'
+  printf '%s %s\n' "$active" "$f"
+done < <(background_list)

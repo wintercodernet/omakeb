@@ -1,0 +1,59 @@
+# omakeb theme — Gruvbox (light, medium contrast).
+# See themes/tokyo-night/colors.toml for what each key means.
+#
+# Gruvbox's light variant reads its hues from the "faded" row (#9d0006 ...),
+# which are dark enough for the cream background; the neutral row sits in the
+# normal ANSI slots and the faded row in the bright ones, as gruvbox's own
+# terminal palette does.
+
+mode = "light"
+
+accent = "#076678"
+selection = "#d5c4a1"
+muted = "#928374"
+
+background = "#fbf1c7"
+dark_background = "#f2e5bc"
+darker_background = "#ebdbb2"
+lighter_background = "#ebdbb2"
+
+foreground = "#3c3836"
+dark_foreground = "#7c6f64"
+light_foreground = "#504945"
+bright_foreground = "#282828"
+
+red = "#9d0006"
+yellow = "#b57614"
+orange = "#af3a03"
+green = "#79740e"
+cyan = "#427b58"
+blue = "#076678"
+magenta = "#8f3f71"
+brown = "#7c6f64"
+
+bright_red = "#cc241d"
+bright_yellow = "#d79921"
+bright_green = "#98971a"
+bright_cyan = "#689d6a"
+bright_blue = "#458588"
+bright_magenta = "#b16286"
+
+color0 = "#fbf1c7"
+color1 = "#cc241d"
+color2 = "#98971a"
+color3 = "#d79921"
+color4 = "#458588"
+color5 = "#b16286"
+color6 = "#689d6a"
+color7 = "#7c6f64"
+color8 = "#928374"
+color9 = "#9d0006"
+color10 = "#79740e"
+color11 = "#b57614"
+color12 = "#076678"
+color13 = "#8f3f71"
+color14 = "#427b58"
+color15 = "#3c3836"
+
+hyprland_active_border = "rgba(076678ee) rgba(427b58ee) 45deg"
+hyprland_inactive_border = "rgba(bdae93aa)"

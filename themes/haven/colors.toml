@@ -1,0 +1,71 @@
+# omakeb theme — Haven (light): warm mineral surfaces, petroleum text, sage and
+# aged copper.
+# See themes/tokyo-night/colors.toml for what each key means.
+#
+# Adapted from the Haven theme for Omarchy,
+# https://github.com/simoz/omarchy-haven-theme
+# Copyright (c) 2026 Simone Merli, MIT License.
+#
+# The semantic palette is Haven's. omakeb adds what Haven leaves to its
+# per-app files: a declared terminal palette (Haven's colors.toml has none, and
+# the cascade's colour0 = background would make ANSI black text invisible on
+# the ivory), a cursor, and the window border gradient. Only the palette is
+# used, none of Haven's artwork.
+
+mode = "light"
+
+accent = "#795334"
+selection = "#cedbd5"
+muted = "#526056"
+
+background = "#eee8da"
+dark_background = "#e7dfd0"
+darker_background = "#e2dac9"
+lighter_background = "#e2dac9"
+
+foreground = "#263d40"
+dark_foreground = "#526056"
+light_foreground = "#344c4b"
+bright_foreground = "#203538"
+
+cursor = "#795334"
+selection_foreground = "#203538"
+
+red = "#8c4036"
+yellow = "#73591c"
+orange = "#8c4829"
+green = "#4c6045"
+cyan = "#2e605d"
+blue = "#315b7b"
+magenta = "#6c4d6c"
+brown = "#795334"
+
+# Haven keeps its brights dark enough to read on the light canvas.
+bright_red = "#963a30"
+bright_yellow = "#645a19"
+bright_green = "#3d6040"
+bright_cyan = "#245f55"
+bright_blue = "#265d75"
+bright_magenta = "#634a7c"
+
+# Terminal: black is the petroleum ink and white the paper, so programs that
+# paint "black" or "white" text land on something legible.
+color0 = "#263d40"
+color1 = "#8c4036"
+color2 = "#4c6045"
+color3 = "#73591c"
+color4 = "#315b7b"
+color5 = "#6c4d6c"
+color6 = "#2e605d"
+color7 = "#e2dac9"
+color8 = "#6b766d"
+color9 = "#963a30"
+color10 = "#3d6040"
+color11 = "#645a19"
+color12 = "#265d75"
+color13 = "#634a7c"
+color14 = "#245f55"
+color15 = "#f7f3ea"
+
+hyprland_active_border = "rgba(795334ee) rgba(4c6045ee) 45deg"
+hyprland_inactive_border = "rgba(52605655)"

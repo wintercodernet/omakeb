@@ -1,0 +1,45 @@
+#!/bin/bash
+
+# omakeb:summary=Set the desktop background, and keep it across logins.
+# omakeb:args=[--no-reload] [name|path]
+
+# A name is looked up among `omakeb-background-list` by file name, with or
+# without its extension (`roman-carina`); a path may be any image. With neither
+# it re-applies the current background, or the default if none is chosen or the
+# chosen file is gone — the repair command, like omakeb-theme-set.
+#
+# The choice is recorded first and hyprpaper.conf rewritten from it, then the
+# running hyprpaper is told. lib/background.sh says why that order matters.
+
+set -euo pipefail
+OMAKEB_PATH="${OMAKEB_PATH:-$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)}"
+source "$OMAKEB_PATH/lib/all.sh"
+
+reload=1
+while [[ ${1:-} == -* ]]; do
+  case "$1" in
+    --no-reload) reload=; shift ;;
+    -h|--help)
+      echo "usage: omakeb-background-set [--no-reload] [name|path]"
+      echo
+      echo "Backgrounds:"; background_list | sed 's/^/  /'
+      exit 0 ;;
+    *) die "unknown option: $1" ;;
+  esac
+done
+
+if [[ -n ${1:-} ]]; then
+  background=$(background_find "$1") || die "no such background: $1
+Backgrounds on offer:
+$(background_list | sed 's/^/  /')
+Or give the path to any .jpg, .png or .webp image."
+else
+  background=$(background_current)
+  [[ -n $background ]] || background=$OMAKEB_BACKGROUND_DEFAULT
+fi
+
+state_init
+background_record "$background"
+background_write_conf
+[[ -n $reload ]] && background_apply
+log_done "background set to $(basename "$background")"
