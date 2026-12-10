@@ -253,8 +253,9 @@ render_keyboard_conf
 # Written from the recorded background choice (lib/background.sh), so an update
 # rewriting this file keeps your wallpaper rather than blanking it. On a fresh
 # install nothing is chosen yet and it has no wallpaper; 70-theme picks the
-# default and writes it again. ipc must stay on — omakeb-background-set changes
-# the running hyprpaper over `hyprctl hyprpaper wallpaper`.
+# default and writes it again. omakeb-background-set restarts the running
+# hyprpaper to show a new one: hyprctl's IPC crashes hyprpaper 0.8 (see
+# lib/background.sh).
 background_write_conf
 
 # --- hypridle -----------------------------------------------------------------

@@ -8,14 +8,17 @@
 #   $OMAKEB_STATE/current/background   symlink to the chosen image
 #
 # THE CHOICE IS THE SYMLINK, AND hyprpaper.conf IS DERIVED FROM IT. hyprpaper
-# reads its config once, at start, and the IPC only changes the running
-# instance — so a background set over `hyprctl hyprpaper` alone is gone at the
-# next login. Every change therefore goes through background_write_conf, which
-# names the chosen image in hyprpaper.conf, and only then over IPC.
+# reads its config once, at start. Every change goes through
+# background_write_conf, which names the chosen image in hyprpaper.conf, and
+# the running hyprpaper is then RESTARTED to read it — never told over IPC.
 #
-# hyprpaper 0.8 REMOVED `preload`. `hyprctl hyprpaper preload` now answers
-# "invalid hyprpaper request" and `wallpaper` loads the image itself, so
-# nothing here preloads — chaining the two with && sets nothing at all.
+# hyprpaper 0.8 moved its IPC to hyprwire, and hyprctl still speaks the old
+# text protocol. `hyprctl hyprpaper preload` answers "invalid hyprpaper
+# request"; `hyprctl hyprpaper wallpaper` is worse: it segfaults hyprpaper and
+# leaves hyprctl spinning at full CPU, forever. omakeb-theme-set calls this on
+# every switch, so a theme change hung before it reached its reload step and
+# kitty, waybar and mako kept the old colours. A restart costs a frame of
+# misc:background_color and works on every hyprpaper version.
 #
 # shellcheck shell=bash
 
@@ -90,8 +93,13 @@ background_record() {
 # the file name, and the link has no extension. A '#' in it is doubled, because
 # hyprlang ends the line at an unescaped one (see templates/hyprland-colors.conf.tpl)
 # and the wallpaper would silently become a truncated path.
+#
+# Sets BACKGROUND_CONF_CHANGED when the file's content changed, so
+# background_apply restarts hyprpaper only when it has something new to read.
 background_write_conf() {
-  local config_home="${XDG_CONFIG_HOME:-$HOME/.config}" current
+  local config_home="${XDG_CONFIG_HOME:-$HOME/.config}" current conf before
+  conf="$config_home/hypr/hyprpaper.conf"
+  before=$(cksum < "$conf" 2>/dev/null || true)
   current=$(background_current)
   {
     echo "# Managed by omakeb. Edits are overwritten on update."
@@ -106,19 +114,23 @@ background_write_conf() {
       echo "    fit_mode = cover"
       echo "}"
     fi
-  } | write_file "$config_home/hypr/hyprpaper.conf" 0644
+  } | write_file "$conf" 0644
+  BACKGROUND_CONF_CHANGED=
+  [[ $(cksum < "$conf" 2>/dev/null || true) == "$before" ]] || BACKGROUND_CONF_CHANGED=1
 }
 
-# background_apply — show the chosen background now, on every monitor. A
-# failure is reported and ignored: with no compositor, or hyprpaper not up
-# yet, the config written above takes over at its next start.
+# background_apply — show the chosen background now, by restarting hyprpaper
+# when background_write_conf changed its config, or starting it if it is not
+# running. Through systemd when systemd runs it, as lib/units.sh prefers. A
+# failure is reported and ignored: with no compositor the config written above
+# takes over at hyprpaper's next start.
 background_apply() {
-  local current
-  current=$(background_current)
-  [[ -n $current ]] || return 0
-  command -v hyprctl >/dev/null 2>&1 || return 0
   [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 0
-  if ! hyprctl hyprpaper wallpaper ",$current" >/dev/null 2>&1; then
-    log_warn "hyprpaper did not take the background now; it applies at the next login"
+  if [[ -n ${BACKGROUND_CONF_CHANGED:-} ]]; then
+    service_restart hyprpaper.service hyprpaper >/dev/null 2>&1 ||
+      log_warn "hyprpaper did not restart; the background applies at its next start"
+  else
+    pgrep -x hyprpaper >/dev/null 2>&1 ||
+      service_up hyprpaper.service hyprpaper >/dev/null 2>&1 || true
   fi
 }
